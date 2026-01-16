@@ -260,10 +260,60 @@
         </section>
 
         <section>
-            <h2>4. Conclusion</h2>
+            <h2>4. Root Cause Analysis & Solution Recommendation</h2>
+            <div class="implementation-note">
+                <strong>Stability Issue:</strong> The dosing pump currently exhibits "chattering" (rapid On/Off
+                switching) when moisture values fluctuate near the control threshold.
+            </div>
+
+            <h3>4.1 Root Cause</h3>
+            <ul>
+                <li><strong>Signal Variance:</strong> Raw sensor data contains high-frequency noise and natural material
+                    density variations.</li>
+                <li><strong>Immediate Response:</strong> The control loop updates the industrial controller (PLC) on
+                    every sensing cycle without dampening.</li>
+                <li><strong>Lack of Hysteresis:</strong> Marginal readings cause the decision logic to oscillate between
+                    ON and OFF states.</li>
+            </ul>
+
+            <h3>4.2 Multi-Stage Mitigation Strategy</h3>
+            <p>To eliminate mechanical wear and ensure stable dosing, the following software enhancements are
+                recommended:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Stabilization Layer</th>
+                        <th>Implementation Logic</th>
+                        <th>Operational Benefit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Digital Signal Filtering</strong></td>
+                        <td>Exponential Moving Average (EMA) to smooth out short-term sensor jitters.</td>
+                        <td>Prevents the system from reacting to instantaneous noise.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Logic Deadband</strong></td>
+                        <td>Hysteresis logic ensures output updates only occur when a meaningful change threshold is
+                            crossed.</td>
+                        <td>Eliminates rapid relay cycling and pump chattering.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Dynamic Calibration</strong></td>
+                        <td>Software-defined smoothing factors and sensitivity thresholds adjustable via the UI.</td>
+                        <td>Allows operators to tune the system responsiveness for specific materials.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>5. Conclusion</h2>
             <p>From a software perspective, the implementation covers the required sensors-to-control loop. It provides
                 the necessary hooks for calibration, handles communication errors gracefully, and maintains a rigorous
-                audit trail of industrial activity.</p>
+                audit trail of industrial activity. The addition of signal stabilization will further industrialize the
+                system for long-term mechanical reliability.</p>
         </section>
 
         <div class="footer">
