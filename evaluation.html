@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software Implementation Evaluation: Innocule Flowme-LoRa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #1a1a1a;
+            --text-muted: #555555;
+            --border: #e0e0e0;
+            --accent: #0056b3;
+            --section-bg: #f9f9f9;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+        }
+
+        .report-wrapper {
+            background: white;
+            max-width: 1000px;
+            width: 100%;
+            padding: 60px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+        }
+
+        header {
+            border-bottom: 2px solid var(--text);
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin: 0;
+            color: var(--text);
+        }
+
+        .metadata {
+            color: var(--text-muted);
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-top: 40px;
+            color: var(--accent);
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            margin-top: 25px;
+        }
+
+        p,
+        li {
+            font-size: 1.05rem;
+            color: #333;
+        }
+
+        .workflow-box {
+            background: var(--section-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+
+        /* Mermaid Overrides for better visibility */
+        .mermaid {
+            background: white;
+            padding: 20px;
+            border-radius: 4px;
+        }
+
+        .mermaid-container {
+            width: 100%;
+            overflow-x: auto;
+            text-align: center;
+        }
+
+        .implementation-note {
+            background: #fff8e1;
+            border-left: 4px solid #ffca28;
+            padding: 15px 20px;
+            margin: 20px 0;
+            font-style: italic;
+        }
+
+        .status-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: #e3f2fd;
+            color: #1565c0;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px;
+            border: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--section-bg);
+        }
+
+        .footer {
+            margin-top: 60px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="report-wrapper">
+        <header>
+            <h1>Software Implementation Evaluation</h1>
+            <div class="metadata">
+                <strong>Project:</strong> Innocule Flowme-LoRa System Expansion <br>
+                <strong>Date:</strong> 2026-01-16
+            </div>
+        </header>
+
+        <section>
+            <h2>Purpose of this Report</h2>
+            <p>This document evaluates the software provided for the Flowme-LoRa system. The goal is to confirm whether
+                the delivered implementation aligns with the mechanical and logical requirements of the moisture
+                monitoring and dosing workflow.</p>
+        </section>
+
+        <section>
+            <h2>1. System Architecture & Component Roles</h2>
+            <p>The software is partitioned into two distinct environments, each responsible for a specific stage of the
+                industrial process.</p>
+
+            <h3>1.1 Measurement Hub (Flowmepanel)</h3>
+            <p>The code in this component is designed to operate as a local sensing station. It performs the following
+                verified functions:</p>
+            <ul>
+                <li><strong>Raw Signal Processing:</strong> Converts electronic signals from proximity sensors into
+                    physical thickness measurements.</li>
+                <li><strong>Predictive Analysis:</strong> Feeds measurements into a pre-trained Decision Tree model to
+                    calculate a moisture index.</li>
+                <li><strong>Local UI:</strong> Renders a live dashboard for operators and provides a password-protected
+                    calibration interface.</li>
+                <li><strong>Data Export:</strong> Encapsulates moisture and throughput (TPH) data into a specific
+                    broadcast format for wireless transmission.</li>
+            </ul>
+
+            <h3>1.2 Control Integration (Dosingpanel)</h3>
+            <p>The code here acts as the "bridge" between the wireless sensor data and the factory hardware:</p>
+            <ul>
+                <li><strong>Decoder:</strong> Continuously listens for wireless broadcasts and extracts moisture/weight
+                    values using pattern recognition.</li>
+                <li><strong>Hardware Communication:</strong> Synchronizes data with industrial controllers (PLCs) using
+                    standard industrial protocols.</li>
+                <li><strong>Operational Logic:</strong> Implements the mathematical formula to determine dosing rates
+                    and tracks machine "up-time."</li>
+                <li><strong>Data Stewardship:</strong> Records every second of operation into daily archive files and
+                    pushes live telemetry to the central management server.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>2. Functional Workflow Evaluation</h2>
+            <p>The following diagram represents the logical path implemented in the software. This has been enlarged for
+                visual clarity.</p>
+
+            <div class="workflow-box">
+                <div class="mermaid-container">
+                    <div class="mermaid">
+                        %%{init: {'theme': 'neutral', 'themeVariables': { 'fontSize': '20px', 'fontFamily': 'Inter'}}}%%
+                        graph TD
+                        subgraph "Detection Logic (Remote Station)"
+                        A[Read Ultrasonic Sensors] --> B[Calculate Material Thickness]
+                        B --> C[Run Moisture Prediction AI]
+                        C --> D[Format Data for Broadcast]
+                        end
+
+                        D -- "Wireless Radio Link" --> E
+
+                        subgraph "Control Logic (Integration Server)"
+                        E[Parse Broadcasted Values] --> F{Check Machine Status}
+                        F -- "If Machine Active" --> G[Calculate Precise Dosing Rate]
+                        G --> H[Update Industrial Controller]
+                        H --> I[Log Data & Push to SCADA]
+                        F -- "If Machine Standby" --> J[Log Standby State]
+                        end
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>3. Detailed Logic Checks</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Implemented Feature</th>
+                        <th>Specific Software Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Auto-Reconnection</strong></td>
+                        <td>The code handles radio and controller dropouts by automatically attempting to re-establish
+                            links without manual intervention.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Calibration Storage</strong></td>
+                        <td>Adjustments made via the touchscreen are stored in an encrypted database to prevent
+                            unauthorized tampering.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Runtime Tracking</strong></td>
+                        <td>The software monitors the status of two separate factory components (blower and feeder) and
+                            counts time only when both are synchronized.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Telemetry Push</strong></td>
+                        <td>Operational data is bundled into digital packets and sent to a remote URL every 500
+                            milliseconds.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>4. Conclusion</h2>
+            <p>From a software perspective, the implementation covers the required sensors-to-control loop. It provides
+                the necessary hooks for calibration, handles communication errors gracefully, and maintains a rigorous
+                audit trail of industrial activity.</p>
+        </section>
+
+        <div class="footer">
+            End of Evaluation Report
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'neutral',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            securityLevel: 'loose'
+        });
+    </script>
+</body>
+
+</html>
